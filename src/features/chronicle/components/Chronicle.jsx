@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useChronicle } from "../hooks/useChronicle";
 import { END, MONTH_NAMES, monthKey } from "../utils/date";
 import FilterBar from "./FilterBar";
+import MilestoneCard from "./MilestoneCard";
 import MonthCard from "./MonthCard";
 import MonthDetail from "./MonthDetail";
 import PillNav from "./PillNav";
@@ -110,33 +111,46 @@ export default function Chronicle() {
           </div>
         )}
 
-        {years.map((y) => {
-          const months = filtered.filter((m) => m.year === y);
-          if (months.length === 0) return null;
+        {onlyNoted && filtered.length > 0 && (
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((m) => (
+              <MilestoneCard
+                key={m.key}
+                month={m}
+                onOpen={() => setSelected(m.key)}
+              />
+            ))}
+          </div>
+        )}
 
-          return (
-            <section key={y} aria-labelledby={`tahun-${y}`} className="mt-12">
-              <div className="mb-4 flex items-center gap-4">
-                <h2
-                  id={`tahun-${y}`}
-                  className="font-display text-4xl leading-none tracking-wide sm:text-5xl"
-                >
-                  {y}
-                </h2>
-                <span className="h-px flex-1 bg-line" aria-hidden="true" />
-              </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                {months.map((m) => (
-                  <MonthCard
-                    key={m.key}
-                    month={m}
-                    onOpen={() => setSelected(m.key)}
-                  />
-                ))}
-              </div>
-            </section>
-          );
-        })}
+        {!onlyNoted &&
+          years.map((y) => {
+            const months = filtered.filter((m) => m.year === y);
+            if (months.length === 0) return null;
+
+            return (
+              <section key={y} aria-labelledby={`tahun-${y}`} className="mt-12">
+                <div className="mb-4 flex items-center gap-4">
+                  <h2
+                    id={`tahun-${y}`}
+                    className="font-display text-4xl leading-none tracking-wide sm:text-5xl"
+                  >
+                    {y}
+                  </h2>
+                  <span className="h-px flex-1 bg-line" aria-hidden="true" />
+                </div>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                  {months.map((m) => (
+                    <MonthCard
+                      key={m.key}
+                      month={m}
+                      onOpen={() => setSelected(m.key)}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
       </main>
 
       {index >= 0 && (
